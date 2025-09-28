@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Room Occupancy Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to bottom right, #eef2f3, #8e9eab);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+    }
+
+    h1 {
+      color: #333;
+      margin-top: 50px;
+      text-shadow: 1px 1px #ccc;
+    }
+
+    .card {
+      background-color: #ffffffcc;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 80%;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #bbb;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 16px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      text-align: left;
+      color: #222;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 20px;
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📊 Smart Room Occupancy</h1>
+  <div class="card">
+    <label for="roomId"><strong>Enter Room ID</strong></label><br>
+    <input type="text" id="roomId" placeholder="e.g., Room101">
+    <br>
+    <button onclick="getStats()">Get Occupancy</button>
+
+    <div id="result"></div>
+  </div>
+
+  <footer>
+    &copy; 2025 Smart IoT Solutions | SIT729 Project
+  </footer>
+
+  <script>
+    async function getStats() {
+      const roomId = document.getElementById('roomId').value.trim();
+      const resultBox = document.getElementById('result');
+      if (!roomId) {
+        resultBox.innerHTML = '<p style="color:red;">Please enter a valid Room ID.</p>';
+        return;
+      }
+      try {
+        const response = await axios.get(`http://localhost:3003/api/analytics/room/${roomId}`);
+        const data = response.data;
+        resultBox.innerHTML = `
+          <p><strong>Room:</strong> ${data.roomId}</p>
+          <p><strong>Total Occupied Events:</strong> ${data.totalOccupied}</p>
+          <p><strong>Last Updated:</strong> ${new Date().toLocaleString()}</p>
+        `;
+      } catch (error) {
+        resultBox.innerHTML = '<p style="color:red;">Error fetching data. Make sure services are running.</p>';
+      }
+    }
+  </script>
+</body>
+</html>
